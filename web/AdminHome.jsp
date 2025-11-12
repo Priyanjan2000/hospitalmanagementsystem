@@ -1,14 +1,14 @@
-<%-- 
-    Document   : UserHome
-    Created on : 13 Aug, 2020, 9:56:36 AM
-    Author     : Admin
---%>
-
-<%@page import="java.sql.Connection"%>
-<%@page import="java.sql.ResultSet"%>
-<%@page import="java.sql.Statement"%>
-<%@page import="Database.DatabaseConnection"%>
-<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ page import="java.sql.Connection, java.sql.DriverManager, java.sql.PreparedStatement,java.sql.ResultSet,java.sql.Statement, java.sql.SQLException" %>
+<%@ page import="javax.servlet.RequestDispatcher" %>
+<%@ page import="javax.servlet.http.HttpSession" %>
+<%
+    // Check if the session is valid
+    if (session == null || session.getAttribute("username") == null) {
+        
+        response.sendRedirect("adminLogin.jsp");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -139,7 +139,7 @@
                 <ul class="navbar-nav ml-auto" style="margin-right: 70px;">
 
                     <li class="nav-item active">
-                        <a class="nav-link" href="index.jsp">Home <span class="sr-only">(current)</span></a>
+                        <a class="nav-link" href="AdminHome.jsp">Home <span class="sr-only">(current)</span></a>
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -177,13 +177,21 @@
                             <a class="dropdown-item" href="adminWorkerList.jsp">View Worker</a>
                         </div>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link " href="logout.jsp">LOGOUT</a>
+                    </li>
                 </ul>
             </div>
         </nav>
 
         <%
             try {
-                con = DatabaseConnection.initializeDatabase();
+             
+                Class.forName("oracle.jdbc.OracleDriver");
+
+                // Establish the database connection
+                con = DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:orcl", "priyanjan82", "priyanjan");
+
                 Statement st = (Statement) con.createStatement();
                 String query = "select count(*) from patient";
                 ResultSet rs = st.executeQuery(query);
@@ -212,7 +220,12 @@
             %>
             <%
                 try {
-                    con = DatabaseConnection.initializeDatabase();
+                    Class.forName("oracle.jdbc.OracleDriver");
+
+                // Establish the database connection
+                con = DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:orcl", "priyanjan82", "priyanjan");
+
+           
                     Statement st = (Statement) con.createStatement();
                     String query = "select count(*) from doctor";
                     ResultSet rs = st.executeQuery(query);
@@ -239,7 +252,12 @@
             %>
             <%
                 try {
-                    con = DatabaseConnection.initializeDatabase();
+                    Class.forName("oracle.jdbc.OracleDriver");
+
+                    // Establish the database connection
+                    con = DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:orcl", "priyanjan82", "priyanjan");
+    
+                  
                     Statement st = (Statement) con.createStatement();
                     String query = "select count(*) from recp";
                     ResultSet rs = st.executeQuery(query);
@@ -266,7 +284,11 @@
             %>
             <%
                 try {
-                    con = DatabaseConnection.initializeDatabase();
+                     Class.forName("oracle.jdbc.OracleDriver");
+
+                // Establish the database connection
+                con = DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:orcl", "priyanjan82", "priyanjan");
+
                     Statement st = (Statement) con.createStatement();
                     String query = "select count(*) from worker";
                     ResultSet rs = st.executeQuery(query);

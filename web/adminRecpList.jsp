@@ -1,14 +1,19 @@
-<%-- 
-    Document   : UserHome
-    Created on : 15 Aug, 2020, 3:56:36 AM
-    Author     : Admin
---%>
 
-<%@page import="java.sql.ResultSet"%>
+<%@ page import="java.sql.Connection, java.sql.DriverManager, java.sql.PreparedStatement,java.sql.ResultSet, java.sql.SQLException" %>
+<%@ page import="javax.servlet.RequestDispatcher" %>
 <%@page import="java.sql.Statement"%>
-<%@page import="Database.DatabaseConnection"%>
+
 <%@page import="java.sql.Connection"%>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ page import="javax.servlet.http.HttpSession" %>
+<%
+    // Check if the session is valid
+    if (session == null || session.getAttribute("username") == null) {
+        
+        response.sendRedirect("adminLogin.jsp");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -126,6 +131,9 @@
                             <a class="dropdown-item" href="adminWorkerList.jsp">View Worker</a>
                         </div>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link " href="logout.jsp">LOGOUT</a>
+                    </li>
                 </ul>
             </div>
         </nav>
@@ -160,7 +168,10 @@
                         </div>
                         <%
                             try {
-                                con = DatabaseConnection.initializeDatabase();
+                                Class.forName("oracle.jdbc.OracleDriver");
+        
+                                // Establish the connection
+                                con = DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:orcl", "priyanjan82", "priyanjan");
                                 Statement st = (Statement) con.createStatement();
                                 String sql = "";
                                 String query = request.getParameter("search");

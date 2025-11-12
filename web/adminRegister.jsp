@@ -1,3 +1,5 @@
+<%@ page import="javax.servlet.http.HttpSession" %>
+
 <!DOCTYPE html>
 <html>
     <head>
@@ -61,7 +63,7 @@
                 <b>Hospital Management System</b>
             </h1>
         </div>
-        <form action="<%=request.getContextPath()%>/AdminRegister" method="post">
+        <form action="AdminRegisterok.jsp" method="post">
             <!-- Sign up form -->
             <section class="signup">
                 <div class="container">

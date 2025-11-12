@@ -1,10 +1,16 @@
-<%-- 
-    Document   : UserHome
-    Created on : 13 Aug, 2020, 9:56:36 AM
-    Author     : Admin
---%>
+<%@ page import="java.sql.Connection, java.sql.DriverManager, java.sql.PreparedStatement, java.sql.ResultSet,java.sql.SQLException" %>
+<%@ page import="javax.servlet.RequestDispatcher" %>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ page import="javax.servlet.http.HttpSession" %>
+<%
+    // Check if the session is valid
+    if (session == null || session.getAttribute("username") == null) {
+        
+        response.sendRedirect("adminLogin.jsp");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -46,9 +52,13 @@
             </button>
 
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <ul class="navbar-nav mr-auto">
+                <h3>
+                    <b>Hospital Management System</b>
+                </h3>
+                <ul class="navbar-nav ml-auto" style="margin-right: 70px;">
+
                     <li class="nav-item active">
-                        <a class="nav-link" href="index.jsp">Home <span class="sr-only">(current)</span></a>
+                        <a class="nav-link" href="AdminHome.jsp">Home <span class="sr-only">(current)</span></a>
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -56,17 +66,38 @@
                         </a>
                         <div class="dropdown-menu" aria-labelledby="navbarDropdown">
                             <a class="dropdown-item" href="addpatient.jsp">Add Patient</a>
-                            <a class="dropdown-item" href="listPatient.jsp">Patient List</a>
+                            <a class="dropdown-item" href="adminPatientList.jsp">Patient List</a>
                         </div>
                     </li>
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            Billing
+                            DOCTOR
                         </a>
                         <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                            <a class="dropdown-item" href="#">Add Bill</a>
-                            <a class="dropdown-item" href="#">View Bill</a>
+                            <a class="dropdown-item" href="addDoctor.jsp">Add Doctor</a>
+                            <a class="dropdown-item" href="adminDoctorList.jsp">View Doctor</a>
                         </div>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            RECEPTIONIST
+                        </a>
+                        <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <a class="dropdown-item" href="addRecp.jsp">Add Receptionist</a>
+                            <a class="dropdown-item" href="adminRecpList.jsp">View Receptionist</a>
+                        </div>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            WORKER
+                        </a>
+                        <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <a class="dropdown-item" href="addWorker.jsp">Add Worker</a>
+                            <a class="dropdown-item" href="adminWorkerList.jsp">View Worker</a>
+                        </div>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link " href="logout.jsp">LOGOUT</a>
                     </li>
                 </ul>
             </div>
@@ -83,7 +114,7 @@
                     </span>				
                 </div>
 
-                <form class="contact100-form validate-form"  action="<%=request.getContextPath()%>/AddPatient" method="post">
+                <form class="contact100-form validate-form"  action="AddPatientok.jsp" method="post">
                     <div class="wrap-input100 validate-input" data-validate="First Name is required">
                         <span class="label-input100">First_Name:</span>
                         <input class="input100" type="text" name="fname" placeholder="Enter First name">
@@ -131,6 +162,72 @@
                         <input class="input100" type="text" name="address" placeholder="Enter Address">
                         <span class="focus-input100"></span>
                     </div>
+                    <div class="wrap-input100 validate-input" data-validate="Disease name is required">
+                        <span class="label-input100">Disease</span>
+                        <input class="input100" type="text" name="disease" placeholder="Enter Disease name">
+                        <span class="focus-input100"></span>
+                    </div>
+                    <%
+    // Database connection parameters
+    String url = "priyanjan82";  // Update with your DB username
+    String password = "priyanjan";  // Update with your DB password
+
+    // SQL query to fetch departments from the database
+    String query = "SELECT deptname FROM department"; // Change table/column names as needed
+
+    // JDBC connection
+    Connection con = null;
+    PreparedStatement stmt = null;
+    ResultSet rs = null;
+
+    try {
+        // Load database driver (Oracle example)
+        Class.forName("oracle.jdbc.OracleDriver");
+        
+        // Establish the connection
+        con = DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:orcl", "priyanjan82", "priyanjan");
+        
+        // Create the SQL statement
+        stmt = con.prepareStatement(query);
+        
+        // Execute the query
+        rs = stmt.executeQuery();
+%>
+
+<!-- Department Dropdown -->
+<div class="wrap-input100 validate-input" data-validate="Department name is required">
+    <span class="label-input100">Department</span>
+    <select class="input100" name="department" style="padding: 10px; margin-top: 0; font-size: 14px;">
+        <option value="">Select Department</option>
+        <%
+            // Loop through the result set to create <option> elements
+            while (rs.next()) {
+                String departmentName = rs.getString("deptname"); // Adjust to match your column name
+        %>
+            <option value="<%= departmentName %>"><%= departmentName %></option>
+        <%
+            }
+        %>
+    </select>
+    <span class="focus-input100"></span>
+</div>
+
+
+<%
+    } catch (Exception e) {
+        e.printStackTrace();
+    } finally {
+        // Close the resources to avoid memory leaks
+        try {
+            if (rs != null) rs.close();
+            if (stmt != null) stmt.close();
+            if (con != null) con.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+%>
+                    
 
                     <div class="container-contact100-form-btn">
                         <button class="contact100-form-btn">

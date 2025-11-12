@@ -20,15 +20,16 @@ public class DatabaseConnection {
     { 
         // Initialize all the information regarding 
         // Database Connection 
+        Class.forName("oracle.jdbc.OracleDriver");
         String dbDriver = "com.mysql.jdbc.Driver"; 
-        String dbURL = "jdbc:mysql://localhost:3306/"; 
+        String dbURL = "jdbc:oracle:thin:@localhost:1521:orcl"; 
         // Database name to access 
-        String dbName = "hospital"; 
-        String dbUsername = "root"; 
-        String dbPassword = "root"; 
+       
+        String dbUsername = "priyanjan82"; 
+        String dbPassword = "priyanjan"; 
   
         Class.forName(dbDriver); 
-        Connection con = DriverManager.getConnection(dbURL+dbName,dbUsername,dbPassword); 
+        Connection con = DriverManager.getConnection(dbURL,dbUsername,dbPassword); 
         return con; 
     } 
 } 

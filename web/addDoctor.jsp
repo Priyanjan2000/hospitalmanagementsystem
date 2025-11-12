@@ -1,10 +1,18 @@
-<%-- 
-    Document   : UserHome
-    Created on : 13 Aug, 2020, 9:56:36 AM
-    Author     : Admin
---%>
+
+<%@ page import="java.sql.Connection, java.sql.DriverManager, java.sql.PreparedStatement, java.sql.ResultSet,java.sql.SQLException" %>
+<%@ page import="javax.servlet.RequestDispatcher" %>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+
+<%@ page import="javax.servlet.http.HttpSession" %>
+<%
+    // Check if the session is valid
+    if (session == null || session.getAttribute("username") == null) {
+        
+        response.sendRedirect("adminLogin.jsp");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -90,9 +98,13 @@
                             <a class="dropdown-item" href="adminWorkerList.jsp">View Worker</a>
                         </div>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link " href="logout.jsp">LOGOUT</a>
+                    </li>
                 </ul>
             </div>
         </nav>
+
 
 
         <div class="container-contact100">
@@ -165,6 +177,72 @@
                         <input class="input100" type="text" name="qualification" placeholder="Enter Qualification">
                         <span class="focus-input100"></span>
                     </div>
+                     
+                    <div class="wrap-input100 validate-input" data-validate="qualification is required">
+                        <span class="label-input100">Department</span>
+                        <input class="input100" type="text" name="department" placeholder="Enter Qualification">
+                        <span class="focus-input100"></span>
+                    </div>
+                    <%
+    // Database connection parameters
+    String url = "priyanjan82";  // Update with your DB username
+    String password = "priyanjan";  // Update with your DB password
+
+    // SQL query to fetch departments from the database
+    String query = "SELECT deptname FROM department"; // Change table/column names as needed
+
+    // JDBC connection
+    Connection con = null;
+    PreparedStatement stmt = null;
+    ResultSet rs = null;
+
+    try {
+        // Load database driver (Oracle example)
+        Class.forName("oracle.jdbc.OracleDriver");
+        
+        // Establish the connection
+        con = DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:orcl", "priyanjan82", "priyanjan");
+        
+        // Create the SQL statement
+        stmt = con.prepareStatement(query);
+        
+        // Execute the query
+        rs = stmt.executeQuery();
+%>
+
+<!-- Department Dropdown -->
+<div class="wrap-input100 validate-input" data-validate="Department name is required">
+    <span class="label-input100">Department</span>
+    <select class="input100" name="department" style="padding: 10px; margin-top: 0; font-size: 14px;">
+        <option value="">Select Department</option>
+        <%
+            // Loop through the result set to create <option> elements
+            while (rs.next()) {
+                String departmentName = rs.getString("deptname"); // Adjust to match your column name
+        %>
+            <option value="<%= departmentName %>"><%= departmentName %></option>
+        <%
+            }
+        %>
+    </select>
+    <span class="focus-input100"></span>
+</div>
+
+
+<%
+    } catch (Exception e) {
+        e.printStackTrace();
+    } finally {
+        // Close the resources to avoid memory leaks
+        try {
+            if (rs != null) rs.close();
+            if (stmt != null) stmt.close();
+            if (con != null) con.close();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
+%>
 
                     <div class="container-contact100-form-btn">
                         <button class="contact100-form-btn">

@@ -1,3 +1,5 @@
+<%@ page import="javax.servlet.http.HttpSession" %>
+
 <!DOCTYPE html>
 <html>
     <head>
@@ -62,13 +64,13 @@
             </h1>
         </div>
         <!-- Sing in  Form -->
-        <form action="<%=request.getContextPath()%>/AdminLogin" method="post">
+        <form action="AdminLoginok.jsp" method="post">
             <section class="sign-in">
                 <div class="container">
                     <div class="signin-content">
                         <div class="signin-image">
                             <figure><img src="img/signin-image.jpg" alt="sing up image"></figure>
-                            <a href="adminRegister.jsp" class="signup-image-link">Create an account</a>
+                            <a href="AdminRegister.jsp" class="signup-image-link">Create an account</a>
                         </div>
 
                         <div class="signin-form">

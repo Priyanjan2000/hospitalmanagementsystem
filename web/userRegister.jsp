@@ -81,7 +81,7 @@
                 </div>
 
                 <!-- Login Form -->
-                <form action="<%=request.getContextPath()%>/UserRegister" method="post">
+                <form action="userRegisterok.jsp" method="post">
                     <input type="text" id="Username" class="fadeIn second" name="Username"
                            placeholder="Enter Username"> 
                     <input type="password" id="password"
@@ -89,7 +89,7 @@
                     <input type="password" id="password"
                            class="fadeIn third" name="repassword" placeholder="Enter Password Again"> 
                     <input
-                        type="submit" class="fadeIn fourth" value="Log In">
+                        type="submit" class="fadeIn fourth" value="Register">
                 </form>
 
                 <!-- Remind Passowrd -->

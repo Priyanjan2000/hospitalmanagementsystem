@@ -70,7 +70,7 @@
                 </div>
 
                 <!-- Login Form -->
-                <form action="<%=request.getContextPath()%>/UserLogin" method="post">
+                <form action="UserLoginok.jsp" method="post">
                     <input type="text" id="Username" class="fadeIn second" name="username"
                            placeholder="Username"> 
                     <input type="password" id="password"

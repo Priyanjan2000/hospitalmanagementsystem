@@ -1,14 +1,21 @@
-<%-- 
-    Document   : UserHome
-    Created on : 15 Aug, 2020, 3:56:36 AM
-    Author     : Admin
---%>
+
 
 <%@page import="java.sql.ResultSet"%>
 <%@page import="java.sql.Statement"%>
-<%@page import="Database.DatabaseConnection"%>
-<%@page import="java.sql.Connection"%>
+
+<%@ page import="java.sql.Connection, java.sql.DriverManager, java.sql.PreparedStatement,java.sql.ResultSet, java.sql.SQLException" %>
+<%@ page import="javax.servlet.RequestDispatcher" %>
+
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ page import="javax.servlet.http.HttpSession" %>
+<%
+    // Check if the session is valid
+    if (session == null || session.getAttribute("username") == null) {
+        
+        response.sendRedirect("adminLogin.jsp");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -113,8 +120,8 @@
                             RECEPTIONIST
                         </a>
                         <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                            <a class="dropdown-item" href="addRecp.jsp">Add Receptonist</a>
-                            <a class="dropdown-item" href="adminRecpList.jsp">View Receptonist</a>
+                            <a class="dropdown-item" href="addRecp.jsp">Add Receptionist</a>
+                            <a class="dropdown-item" href="adminRecpList.jsp">View Receptionist</a>
                         </div>
                     </li>
                     <li class="nav-item dropdown">
@@ -126,9 +133,13 @@
                             <a class="dropdown-item" href="adminWorkerList.jsp">View Worker</a>
                         </div>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link " href="logout.jsp">LOGOUT</a>
+                    </li>
                 </ul>
             </div>
         </nav>
+
 
         <div class="serchbar">
             <form action=" " method="post">
@@ -160,22 +171,32 @@
                                         <th class="cell100 column8">Address</th>
                                         <th class="cell100 column9">Date</th>
                                         <th class="cell100 column10">Qualification</th>
+                                        <th class="cell100 column11">Department</th>
                                     </tr>
                                 </thead>
                             </table>
                         </div>
                         <%
                             try {
-                                con = DatabaseConnection.initializeDatabase();
+                                Class.forName("oracle.jdbc.OracleDriver");
+                                ResultSet rs;
+                                // Establish the connection
+                                con = DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:orcl", "priyanjan82", "priyanjan");
                                 Statement st = (Statement) con.createStatement();
                                 String sql = "";
                                 String query = request.getParameter("search");
                                 if (query != null) {
-                                    sql = "select * from doctor where fname like '%" + query + "%' or lname like '%" + query + "%' ";
+                                    sql = "SELECT * FROM doctor WHERE fname LIKE :1 OR lname LIKE :2";
+                                    PreparedStatement pst = con.prepareStatement(sql);
+                                    pst.setString(1, "%" + query + "%");  // Binding value for :1 placeholder
+                                    pst.setString(2, "%" + query + "%");
+
+                                 rs = pst.executeQuery();
                                 } else {
                                     sql = "select * from doctor";
+                                    rs = st.executeQuery(sql);
                                 }
-                                ResultSet rs = st.executeQuery(sql);
+                                
                                 while (rs.next()) {
                         %>
                         <div class="table100-body js-pscroll">
@@ -193,6 +214,7 @@
                                         <td class="cell100 column8"><%=rs.getString(9)%></td>
                                         <td class="cell100 column9"><%=rs.getString(10)%></td>
                                         <td class="cell100 column10"><%=rs.getString(11)%></td>
+                                        <td class="cell100 column11"><%=rs.getString(12)%></td>
                                         <td>
                                             <a href="addpatient.jsp">Edit</a>
                                             &nbsp;&nbsp;&nbsp;&nbsp;

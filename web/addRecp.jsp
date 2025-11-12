@@ -1,10 +1,15 @@
-<%-- 
-    Document   : UserHome
-    Created on : 13 Aug, 2020, 9:56:36 AM
-    Author     : Admin
---%>
+
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ page import="javax.servlet.http.HttpSession" %>
+<%
+    // Check if the session is valid
+    if (session == null || session.getAttribute("username") == null) {
+        
+        response.sendRedirect("adminLogin.jsp");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -90,6 +95,9 @@
                             <a class="dropdown-item" href="adminWorkerList.jsp">View Worker</a>
                         </div>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link " href="logout.jsp">LOGOUT</a>
+                    </li>
                 </ul>
             </div>
         </nav>
@@ -105,7 +113,7 @@
                     </span>				
                 </div>
 
-                <form class="contact100-form validate-form"  action="<%=request.getContextPath()%>/AddRecp" method="post">
+                <form class="contact100-form validate-form"  action="addRecpok.jsp" method="post">
 
                     <div class="wrap-input100 validate-input" data-validate="First Name is required">
                         <span class="label-input100">First_Name:</span>

@@ -1,14 +1,20 @@
-<%-- 
-    Document   : UserHome
-    Created on : 15 Aug, 2020, 3:56:36 AM
-    Author     : Admin
---%>
 
-<%@page import="java.sql.ResultSet"%>
+
+<%@ page import="java.sql.Connection, java.sql.DriverManager, java.sql.PreparedStatement,java.sql.ResultSet, java.sql.SQLException" %>
+<%@ page import="javax.servlet.RequestDispatcher" %>
 <%@page import="java.sql.Statement"%>
-<%@page import="Database.DatabaseConnection"%>
+
 <%@page import="java.sql.Connection"%>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ page import="javax.servlet.http.HttpSession" %>
+<%
+    // Check if the session is valid
+    if (session == null || session.getAttribute("username") == null) {
+        
+        response.sendRedirect("adminLogin.jsp");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -72,63 +78,66 @@
             }
         </style>
     </head>
-    <body>
-        <nav class="navbar navbar-expand-lg navbar-light bg-light">
-            <a href="#" class="navbar-brand"> <img src="img/2855.jpeg"
-                                                   height="30" width="100" alt="HospitalManagementSystem">
-            </a>
-            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <a href="#" class="navbar-brand"> <img src="img/2855.jpeg"
+                                               height="30" width="100" alt="HospitalManagementSystem">
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
 
-            <div class="collapse navbar-collapse" id="navbarSupportedContent">
-                <h3>
-                    <b>Hospital Management System</b>
-                </h3>
-                <ul class="navbar-nav ml-auto" style="margin-right: 70px;">
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+            <h3>
+                <b>Hospital Management System</b>
+            </h3>
+            <ul class="navbar-nav ml-auto" style="margin-right: 70px;">
 
-                    <li class="nav-item active">
-                        <a class="nav-link" href="AdminHome.jsp">Home <span class="sr-only">(current)</span></a>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            PATIENT
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                            <a class="dropdown-item" href="addpatient.jsp">Add Patient</a>
-                            <a class="dropdown-item" href="adminPatientList.jsp">Patient List</a>
-                        </div>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            DOCTOR
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                            <a class="dropdown-item" href="addDoctor.jsp">Add Doctor</a>
-                            <a class="dropdown-item" href="adminDoctorList.jsp">View Doctor</a>
-                        </div>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            RECEPTIONIST
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                            <a class="dropdown-item" href="addRecp.jsp">Add Receptonist</a>
-                            <a class="dropdown-item" href="adminRecpList.jsp">View Receptonist</a>
-                        </div>
-                    </li>
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                            WORKER
-                        </a>
-                        <div class="dropdown-menu" aria-labelledby="navbarDropdown">
-                            <a class="dropdown-item" href="addWorker.jsp">Add Worker</a>
-                            <a class="dropdown-item" href="adminWorkerList.jsp">View Worker</a>
-                        </div>
-                    </li>
-                </ul>
-            </div>
-        </nav>
+                <li class="nav-item active">
+                    <a class="nav-link" href="AdminHome.jsp">Home <span class="sr-only">(current)</span></a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        PATIENT
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <a class="dropdown-item" href="addpatient.jsp">Add Patient</a>
+                        <a class="dropdown-item" href="adminPatientList.jsp">Patient List</a>
+                    </div>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        DOCTOR
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <a class="dropdown-item" href="addDoctor.jsp">Add Doctor</a>
+                        <a class="dropdown-item" href="adminDoctorList.jsp">View Doctor</a>
+                    </div>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        RECEPTIONIST
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <a class="dropdown-item" href="addRecp.jsp">Add Receptionist</a>
+                        <a class="dropdown-item" href="adminRecpList.jsp">View Receptionist</a>
+                    </div>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                        WORKER
+                    </a>
+                    <div class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <a class="dropdown-item" href="addWorker.jsp">Add Worker</a>
+                        <a class="dropdown-item" href="adminWorkerList.jsp">View Worker</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link " href="logout.jsp">LOGOUT</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
 
         <div class="serchbar">
             <form action=" " method="post">
@@ -165,7 +174,10 @@
                         </div>
                         <%
                             try {
-                                con = DatabaseConnection.initializeDatabase();
+                                Class.forName("oracle.jdbc.OracleDriver");
+        
+                                // Establish the connection
+                                con = DriverManager.getConnection("jdbc:oracle:thin:@localhost:1521:orcl", "priyanjan82", "priyanjan");
                                 Statement st = (Statement) con.createStatement();
                                 String sql = "";
                                 String query = request.getParameter("search");
